@@ -17,7 +17,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/register")
-    public ApiResponse<AuthToken> register(@Valid @RequestBody RegisterRequest req) {
+    public ApiResponse<RegisterResult> register(@Valid @RequestBody RegisterRequest req) {
         return ApiResponse.ok(authService.register(req));
     }
 

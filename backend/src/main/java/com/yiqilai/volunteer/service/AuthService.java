@@ -74,7 +74,7 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthToken register(RegisterRequest req) {
+    public RegisterResult register(RegisterRequest req) {
         String username = req.username().trim();
         String displayName = req.displayName().trim();
         validatePassword(req.password(), username);
@@ -122,7 +122,7 @@ public class AuthService {
         profileMapper.insert(profile);
 
         auditService.success(user.getId(), "USER_REGISTER", "user", String.valueOf(user.getId()), null, null);
-        return issueTokens(user, List.of("VOLUNTEER"), null);
+        return new RegisterResult(buildUserView(user, List.of("VOLUNTEER")));
     }
 
     @Transactional

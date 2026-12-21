@@ -74,8 +74,8 @@ public class DevDataSeeder implements ApplicationRunner {
         // 2) 可报名的未来活动
         seedActivity(organizerId, "PUBLISHED", "周末社区图书整理志愿活动", "文化服务", "东湖社区图书室",
                 now.plus(3, java.time.temporal.ChronoUnit.DAYS), 12, now, zone, false);
-        // 3) 现在正处于签到与签退窗口内的活动（用于走通签到/签退/时长/证明流程）
-        seedActivity(organizerId, "PUBLISHED", "社区环境清洁行动（进行中）", "环境环保", "东湖社区中心广场",
+        // 3) 10 分钟后开始、报名窗与签到窗此刻均开放的活动（用于走通报名/签到/时长/证明流程）
+        seedActivity(organizerId, "PUBLISHED", "社区环境清洁行动（即将开始）", "环保服务", "东湖社区中心广场",
                 now.plus(2, java.time.temporal.ChronoUnit.HOURS), 20, now, zone, true);
         // 4) 已结束活动
         seedActivity(organizerId, "FINISHED", "社区助老陪伴活动（已结束）", "为老服务", "东湖社区养老服务站",
@@ -133,17 +133,16 @@ public class DevDataSeeder implements ApplicationRunner {
         Instant checkoutOpen;
         Instant checkoutClose;
         if (ongoingNow) {
-            // 正在进行：now 落在签到窗与签退窗内
-            start = now.minusSeconds(600);
-            end = now.plusSeconds(7200);
+            // 即将开始（10 分钟后开始）：此刻报名窗与签到窗均开放，可立即报名并签到；
+            // 签退窗在开始后 30 分钟开放（checkin_close <= checkout_open 约束）。
+            start = now.plusSeconds(600);
+            end = start.plusSeconds(7200);
             regStart = now.minusSeconds(3 * 86400L);
-            regEnd = now.minusSeconds(3600);
-            checkinOpen = now.minusSeconds(1800);
-            checkinClose = now.plusSeconds(1800);
-            checkoutOpen = now.minusSeconds(300);
-            checkoutClose = now.plusSeconds(9000);
-            // 关系：checkin_close<=checkout_open 必须成立，因此把 checkin_close 调到 checkout_open 之前
-            checkinClose = now.minusSeconds(300);
+            regEnd = start.minusSeconds(1);
+            checkinOpen = start.minusSeconds(1800);
+            checkinClose = start.plusSeconds(1800);
+            checkoutOpen = checkinClose;
+            checkoutClose = end.plusSeconds(1800);
         } else if ("FINISHED".equals(status)) {
             start = anchor;
             end = anchor.plusSeconds(7200);
