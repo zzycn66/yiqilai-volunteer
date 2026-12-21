@@ -1,0 +1,93 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: yiqilai
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:yiqilai_volunteer}?useUnicode=true&characterEncoding=utf8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&useSSL=false&rewriteBatchedStatements=true
+    username: ${DB_USERNAME:yiqilai}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: yiqilai-main
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 5000
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true
+  ai:
+    openai:
+      base-url: ${AI_BASE_URL:https://api.deepseek.com}
+      api-key: ${AI_API_KEY:not-configured}
+      chat:
+        model: ${AI_MODEL:deepseek-chat}
+        temperature: ${AI_TEMPERATURE:0.2}
+      timeout: ${AI_TIMEOUT:30s}
+      max-retries: ${AI_MAX_RETRIES:1}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-statement-timeout: 30
+  global-config:
+    banner: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  time-zone: Asia/Shanghai
+  ai:
+    enabled: ${AI_ENABLED:true}
+    pending-action-ttl: 10m
+    max-tool-calls-per-turn: 6
+    history-turns: 8
+    max-history-messages: 16
+    max-tool-result-items: 5
+    max-output-tokens: 1200
+    max-input-chars: 500
+    user-max-concurrent-chats: 1
+    user-max-chats-per-minute: 10
+    user-max-chats-per-day: 100
+    global-max-concurrent: 8
+    max-active-sessions: 20
+  certificate:
+    max-period-days: 366
+  storage:
+    type: local
+    local-root: ${STORAGE_ROOT:./storage}
+  security:
+    pii-aes-key: ${PII_AES_KEY:}
+    pii-blind-index-key: ${PII_BLIND_INDEX_KEY:}
+    jwt-private-key: ${JWT_PRIVATE_KEY:}
+    jwt-public-key: ${JWT_PUBLIC_KEY:}
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    login-max-failures: 5
+    login-lock-duration: 15m
+    cookie-secure: ${COOKIE_SECURE:false}
+    issuer: yiqilai
+  dev:
+    demo-seed: ${DEMO_SEED:false}
+    seed-password: ${DEMO_SEED_PASSWORD:}
+
+logging:
+  level:
+    root: INFO
+    com.yiqilai.volunteer: INFO
